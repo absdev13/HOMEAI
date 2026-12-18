@@ -1,5 +1,3 @@
-import type { HomeAssistantState } from './homeAssistant';
-
 export type NavSection =
   | 'homeassistant'
   | 'dashboard'
@@ -161,5 +159,4 @@ export interface ZimaState {
   shares: NetworkShare[];
   interfaces: NetworkInterface[];
   settings: ZimaSettings;
-  homeAssistant: HomeAssistantState;
 }

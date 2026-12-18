@@ -1,5 +1,4 @@
 import type { WallpaperOption, ZimaState } from '../types/zima';
-import { createInitialHomeAssistantState } from './homeAssistantSeed';
 
 const GB = 1024 ** 3;
 const TB = 1024 ** 4;
@@ -636,6 +635,5 @@ VLAN 30 — IoT & Matter Sensors (10.0.30.0/24)`,
         txMbps: 0,
       },
     ],
-    homeAssistant: createInitialHomeAssistantState(),
   };
 }

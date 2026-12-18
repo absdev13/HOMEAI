@@ -43,7 +43,7 @@ export function buildZimaComposeYaml(options: ZimaComposeOptions): string {
     const bootCommand =
       `D=/app; if [ ! -f /app/package.json ]; then for p in /app/*/package.json; do if [ -f "$p" ]; then D=$(dirname "$p"); break; fi; done; fi; cd "$D"; ` +
       `if [ -f zimaos-boot.mjs ]; then exec node zimaos-boot.mjs; ` +
-      `elif [ -f package.json ]; then [ -x ./node_modules/.bin/vite ] && [ -x ./node_modules/.bin/tsx ] || npm install --include=dev --no-audit --no-fund --legacy-peer-deps; [ -f ./dist/index.html ] || npm run build; exec ./node_modules/.bin/tsx server.ts; ` +
+      `elif [ -f package.json ]; then [ -f ./dist-server/server.mjs ] && [ -f ./dist/index.html ] || (npm install --include=dev --no-audit --no-fund --legacy-peer-deps && npm run build); exec node ./dist-server/server.mjs; ` +
       `else node -e "require('http').createServer(function(_,r){r.writeHead(200,{'content-type':'text/plain;charset=utf-8'});r.end('ZimaOS Container laeuft! Kopiere die Projektdateien in der ZimaOS Files-App nach ${appDataPath} und starte diese App neu.')}).listen(3000,'0.0.0.0')"; fi`;
 
     return `name: home-assistant-dashboard
@@ -65,27 +65,26 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - NPM_CONFIG_CACHE=/app/.npm-cache
-      - HA_URL=http://homeassistant.local:8123
+      - HA_URL=http://192.168.178.50:8123
       - HA_TOKEN=DEIN_LANGLEBIGES_HA_TOKEN
       - TZ=Europe/Berlin
-    network_mode: bridge
 x-casaos:
   architectures:
     - amd64
     - arm64
   main: ha-dashboard
-  author: ZimaOS Smart Home
-  category: Home Automation
+  author: absdev13
+  category: Utilities
   icon: https://brands.home-assistant.io/homeassistant/icon.png
   scheme: http
   index: /
   port_map: "${hostPort}"
   title:
-    de_de: Home Assistant Dashboard
-    en_us: Home Assistant Dashboard
+    de_de: HOMEAI Wetter & Info
+    en_us: HOMEAI Weather & Info
   tagline:
-    de_de: Eigenes Home-Assistant-Dashboard gehostet auf ZimaOS
-    en_us: Self-hosted Home Assistant Dashboard on ZimaOS`;
+    de_de: Wetter, Luftqualität & Home-Info auf ZimaOS
+    en_us: Weather, Air Quality & Home Info on ZimaOS`;
   }
 
   return `name: home-assistant-dashboard
@@ -99,25 +98,23 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - HA_URL=http://homeassistant.local:8123
+      - HA_URL=http://192.168.178.50:8123
       - HA_TOKEN=DEIN_LANGLEBIGES_HA_TOKEN
       - TZ=Europe/Berlin
-    network_mode: bridge
 x-casaos:
   architectures:
     - amd64
-    - arm64
   main: ha-dashboard
-  author: ZimaOS Smart Home
-  category: Home Automation
+  author: absdev13
+  category: Utilities
   icon: https://brands.home-assistant.io/homeassistant/icon.png
   scheme: http
   index: /
   port_map: "${hostPort}"
   title:
-    de_de: Home Assistant Dashboard
-    en_us: Home Assistant Dashboard
+    de_de: HOMEAI Wetter & Info
+    en_us: HOMEAI Weather & Info
   tagline:
-    de_de: Eigenes Home-Assistant-Dashboard gehostet auf ZimaOS
-    en_us: Self-hosted Home Assistant Dashboard on ZimaOS`;
+    de_de: Wetter, Luftqualität & Home-Info auf ZimaOS
+    en_us: Weather, Air Quality & Home Info on ZimaOS`;
 }

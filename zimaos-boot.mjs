@@ -5,10 +5,10 @@ import { spawn } from 'node:child_process';
 
 const PORT = Number(process.env.PORT) || 3000;
 const CWD = process.cwd();
-const BIN_DIR = path.join(CWD, 'node_modules', '.bin');
-const TSX_BIN = path.join(BIN_DIR, 'tsx');
-const VITE_BIN = path.join(BIN_DIR, 'vite');
 const DIST_INDEX = path.join(CWD, 'dist', 'index.html');
+const SERVER_BUNDLE = path.join(CWD, 'dist-server', 'server.mjs');
+const ESBUILD_BIN = path.join(CWD, 'node_modules', '.bin', 'esbuild');
+const VITE_BIN = path.join(CWD, 'node_modules', '.bin', 'vite');
 
 function escapeHtml(text) {
   return String(text)
@@ -19,11 +19,11 @@ function escapeHtml(text) {
 }
 
 function needsInstall() {
-  return !fs.existsSync(TSX_BIN) || !fs.existsSync(VITE_BIN);
+  return !fs.existsSync(VITE_BIN) || !fs.existsSync(ESBUILD_BIN);
 }
 
 function needsBuild() {
-  return !fs.existsSync(DIST_INDEX);
+  return !fs.existsSync(DIST_INDEX) || !fs.existsSync(SERVER_BUNDLE);
 }
 
 function runStep(command, args, onLog) {
@@ -59,7 +59,7 @@ function runStep(command, args, onLog) {
 }
 
 function startAppServer() {
-  const child = spawn(TSX_BIN, ['server.ts'], {
+  const child = spawn(process.execPath, [SERVER_BUNDLE], {
     cwd: CWD,
     env: {
       ...process.env,
@@ -106,7 +106,7 @@ function startStatusServer(getState) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   ${refreshMeta}
-  <title>Home Assistant Dashboard — ZimaOS Einrichtung</title>
+  <title>HOMEAI — ZimaOS Einrichtung</title>
   <style>
     body{margin:0;padding:32px;font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#e2e8f0;line-height:1.5}
     .card{max-width:780px;margin:0 auto;background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px}
@@ -118,7 +118,7 @@ function startStatusServer(getState) {
 </head>
 <body>
   <div class="card">
-    <h1>Home Assistant Dashboard auf ZimaOS</h1>
+    <h1>HOMEAI auf ZimaOS</h1>
     <p>${escapeHtml(phase)}</p>
     ${error ? `<div class="err"><strong>Fehler:</strong> ${escapeHtml(error)}</div>` : ''}
     <pre>${escapeHtml(logs.slice(-40).join('\n') || 'Initialisiere Container...')}</pre>
@@ -134,7 +134,7 @@ function startStatusServer(getState) {
 }
 
 async function main() {
-  if (!needsInstall() && !needsBuild()) {
+  if (!needsBuild()) {
     startAppServer();
     return;
   }
@@ -165,11 +165,11 @@ async function main() {
     }
 
     if (needsBuild()) {
-      state.phase = 'Schritt 2/2: Erstelle Produktions-Build (Vite)...';
+      state.phase = 'Schritt 2/2: Erstelle Produktions-Build (Frontend + Server)...';
       await runStep('npm', ['run', 'build'], appendLog);
     }
 
-    state.phase = 'Build fertig – starte Home Assistant Dashboard...';
+    state.phase = 'Build fertig – starte HOMEAI...';
     await new Promise((resolve) => statusServer.close(() => resolve()));
     startAppServer();
   } catch (err) {

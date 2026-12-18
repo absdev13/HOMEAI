@@ -27,7 +27,7 @@ test('normalizeAppDataPath enforces /DATA/AppData prefix and rejects traversal',
   assert.equal(normalizeAppDataPath('/root/bad'), '/DATA/AppData/ha-dashboard');
 });
 
-test('files mode uses official node:22-slim image, zimaos-boot.mjs, and syncs port and volume', () => {
+test('files mode uses official node:22-slim image, dist-server bundle, and syncs port and volume', () => {
   const yaml = buildZimaComposeYaml({
     method: 'files',
     hostPort: 8199,
@@ -36,11 +36,12 @@ test('files mode uses official node:22-slim image, zimaos-boot.mjs, and syncs po
   });
   assert.match(yaml, /image: node:22-slim/);
   assert.match(yaml, /zimaos-boot\.mjs/);
+  assert.match(yaml, /dist-server\/server\.mjs/);
   assert.match(yaml, /"8199:3000"/);
   assert.match(yaml, /port_map: "8199"/);
   assert.match(yaml, /\/DATA\/AppData\/ha-home:\/app/);
-  assert.match(yaml, /npm install --include=dev/);
   assert.match(yaml, /NPM_CONFIG_CACHE=\/app\/\.npm-cache/);
+  assert.equal(yaml.includes('network_mode: bridge'), false);
   assert.equal(yaml.includes('\t'), false);
   assert.equal(/[<>]/.test(yaml), false);
 });
@@ -63,5 +64,6 @@ test('registry mode uses sanitized lowercase ghcr image and syncs host port', ()
   assert.match(yaml, /image: ghcr\.io\/absdev13\/homeai:latest/);
   assert.match(yaml, /"8200:3000"/);
   assert.match(yaml, /port_map: "8200"/);
+  assert.equal(yaml.includes('network_mode: bridge'), false);
   assert.equal(/[<>]/.test(yaml), false);
 });

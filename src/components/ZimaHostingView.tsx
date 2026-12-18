@@ -30,7 +30,7 @@ interface ZimaHostingViewProps {
   wallpaper: WallpaperId;
   onChangeTheme: (theme: ThemeMode) => void;
   onChangeWallpaper: (wallpaper: WallpaperId) => void;
-  onResetDemo: () => void;
+  onResetLocations: () => void;
 }
 
 export function ZimaHostingView({
@@ -41,7 +41,7 @@ export function ZimaHostingView({
   wallpaper,
   onChangeTheme,
   onChangeWallpaper,
-  onResetDemo,
+  onResetLocations,
 }: ZimaHostingViewProps) {
   const [installMethod, setInstallMethod] = useState<ZimaInstallMethod>('registry');
   const [hostPortInput, setHostPortInput] = useState('8124');
@@ -89,7 +89,7 @@ export function ZimaHostingView({
 
   return (
     <div className="space-y-6 max-w-4xl">
-      {/* Live ZimaOS Container & Home Assistant Proxy Status */}
+      {/* Live ZimaOS Container Status */}
       <section
         aria-label="ZimaOS Container Status"
         className="rounded-2xl bg-white/82 dark:bg-slate-900/72 backdrop-blur-xl border border-slate-200/90 dark:border-white/10 p-6 space-y-5"
@@ -101,10 +101,10 @@ export function ZimaHostingView({
             </div>
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                ZimaOS Hosting & Home Assistant Verbindung
+                ZimaOS Server & Datenquelle
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Server-seitiger Proxy über Umgebungsvariablen (HA_URL & HA_TOKEN) – keine Schlüssel im Browser
+                Live-Wetter über Open-Meteo (ohne API-Key) · optional eigene Home-Assistant-Sensoren via HA_URL & HA_TOKEN
               </p>
             </div>
           </div>
@@ -119,7 +119,7 @@ export function ZimaHostingView({
               className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`}
               aria-hidden="true"
             />
-            Verbindung prüfen
+            Status prüfen
           </button>
         </div>
 
@@ -133,17 +133,17 @@ export function ZimaHostingView({
                   : 'text-sky-600 dark:text-sky-400'
               }`}
             >
-              {serverStatus.connected ? 'Live Home Assistant' : 'Lokaler Demo-Modus'}
+              {serverStatus.connected ? 'HA Sensoren verbunden' : 'Standalone (Open-Meteo)'}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Ziel-Server</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Runtime</p>
             <p className="font-mono text-xs text-slate-900 dark:text-slate-100 mt-1.5 truncate">
-              {serverStatus.hostLabel}
+              node dist-server/server.mjs
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">ZimaOS Port-Mapping</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Port-Mapping</p>
             <p className="font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 mt-1.5">
               Host :{effectiveHostPort} → Container :3000
             </p>
@@ -151,7 +151,50 @@ export function ZimaHostingView({
         </div>
       </section>
 
-      {/* ZimaOS Custom Install Guide & Compose Generator */}
+      {/* VM & ZimaOS Hosting Architecture Visuals */}
+      <section
+        aria-label="Hosting-Architektur und Vorschau"
+        className="rounded-2xl bg-white/82 dark:bg-slate-900/72 backdrop-blur-xl border border-slate-200/90 dark:border-white/10 p-6 space-y-4"
+      >
+        <div className="pb-3 border-b border-slate-200/80 dark:border-white/8">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            So läuft HOMEAI auf deinem ZimaOS-Server / in einer VM
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Beispiel-Illustration der Docker-Architektur (Port 8124 → Container 3000 → Open-Meteo & optional Home Assistant)
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <figure className="rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/10 bg-slate-950/60">
+            <img
+              src="/src/assets/images/zimaos_vm_architecture_1797614688335.jpg"
+              alt="Architekturdiagramm eines Docker-Containers auf einem ZimaOS Intel i5 Server."
+              referrerPolicy="no-referrer"
+              className="w-full aspect-video object-cover"
+            />
+            <figcaption className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 bg-white/85 dark:bg-slate-950/85">
+              <strong className="font-semibold text-slate-900 dark:text-white">Container-Proxy:</strong>{' '}
+              Kompiliertes Node-22-Backend startet sofort ohne <code className="font-mono">tsx</code>.
+            </figcaption>
+          </figure>
+
+          <figure className="rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/10 bg-slate-950/60">
+            <img
+              src="/src/assets/images/zimaos_homelab_setup_1797614689887.jpg"
+              alt="Beispiel-Homelab mit kompaktem Lenovo Intel i5 Mini-Server, Desktop-Monitor und Wand-Tablet."
+              referrerPolicy="no-referrer"
+              className="w-full aspect-video object-cover"
+            />
+            <figcaption className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 bg-white/85 dark:bg-slate-950/85">
+              <strong className="font-semibold text-slate-900 dark:text-white">Lenovo Intel i5 Setup:</strong>{' '}
+              Kompakter Dauerbetrieb per Docker für Desktop & Wand-Tablet.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* ZimaOS Compose Generator */}
       <section
         aria-label="In ZimaOS installieren"
         className="rounded-2xl bg-white/82 dark:bg-slate-900/72 backdrop-blur-xl border border-slate-200/90 dark:border-white/10 p-6 space-y-5"
@@ -162,8 +205,7 @@ export function ZimaHostingView({
               Benutzerdefinierte App in ZimaOS installieren
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Nutzt das offizielle Debian-Image{' '}
-              <code className="font-mono">node:22-slim</code> (volle Kompatibilität für Vite & Tailwind, kein „pull access denied“)
+              Vorkompiliertes Debian-Image (<code className="font-mono">node:22-slim</code>) mit Smoke-Test im GitHub-Build
             </p>
           </div>
 
@@ -196,33 +238,11 @@ export function ZimaHostingView({
           </div>
         </div>
 
-        {/* Method switcher */}
         <div
           className="grid grid-cols-1 sm:grid-cols-2 gap-3"
           role="group"
           aria-label="ZimaOS Installationsmethode"
         >
-          <button
-            type="button"
-            onClick={() => setInstallMethod('files')}
-            aria-pressed={installMethod === 'files'}
-            className={`text-left p-3.5 rounded-xl border transition-colors ${
-              installMethod === 'files'
-                ? 'border-sky-500 bg-sky-500/10'
-                : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/4 hover:border-slate-300 dark:hover:border-white/20'
-            }`}
-          >
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-              <FolderOpen className="w-4 h-4 text-sky-500 shrink-0" aria-hidden="true" />
-              ZimaOS Files (Empfohlen)
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Kein Docker Hub & kein Terminal nötig. Nutzt{' '}
-              <code className="font-mono">node:22-slim</code> +{' '}
-              <code className="font-mono">/DATA/AppData</code> (erkennt auch ZIP-Unterordner).
-            </p>
-          </button>
-
           <button
             type="button"
             onClick={() => setInstallMethod('registry')}
@@ -235,16 +255,34 @@ export function ZimaHostingView({
           >
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
               <GitBranch className="w-4 h-4 text-sky-500 shrink-0" aria-hidden="true" />
-              GitHub Registry (ghcr.io)
+              GitHub Registry (Empfohlen)
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Fertiges Multi-Arch-Image via GitHub Actions Workflow (
-              <code className="font-mono">.github/workflows/zimaos-docker.yml</code>).
+              Fertiges, im CI getestetes <code className="font-mono">linux/amd64</code>-Image auf{' '}
+              <code className="font-mono">ghcr.io</code>.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setInstallMethod('files')}
+            aria-pressed={installMethod === 'files'}
+            className={`text-left p-3.5 rounded-xl border transition-colors ${
+              installMethod === 'files'
+                ? 'border-sky-500 bg-sky-500/10'
+                : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/4 hover:border-slate-300 dark:hover:border-white/20'
+            }`}
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+              <FolderOpen className="w-4 h-4 text-sky-500 shrink-0" aria-hidden="true" />
+              ZimaOS Files (Alternative)
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Dateien in <code className="font-mono">/DATA/AppData</code> ablegen; kompiliert automatisch <code className="font-mono">server.mjs</code>.
             </p>
           </button>
         </div>
 
-        {/* Parameter Inputs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="block">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -264,7 +302,7 @@ export function ZimaHostingView({
           {installMethod === 'files' ? (
             <label className="block sm:col-span-2">
               <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                ZimaOS AppData-Ordner (für Projektdateien)
+                ZimaOS AppData-Ordner
               </span>
               <input
                 type="text"
@@ -277,7 +315,7 @@ export function ZimaHostingView({
           ) : (
             <label className="block sm:col-span-2">
               <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                Öffentliches Registry-Image (Docker Hub / GHCR)
+                Öffentliches Registry-Image
               </span>
               <input
                 type="text"
@@ -289,54 +327,6 @@ export function ZimaHostingView({
             </label>
           )}
         </div>
-
-        {/* Exact ZimaOS Step-by-Step Instructions */}
-        {installMethod === 'files' ? (
-          <ol className="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside">
-            <li>
-              In ZimaOS die <strong>Files-App</strong> öffnen, den Ordner{' '}
-              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white">
-                {effectiveAppDataPath}
-              </code>{' '}
-              anlegen und die heruntergeladenen Projektdateien (inkl.{' '}
-              <code className="font-mono text-xs">package.json</code>,{' '}
-              <code className="font-mono text-xs">server.ts</code>,{' '}
-              <code className="font-mono text-xs">src/</code>) dort entpacken.
-            </li>
-            <li>
-              In ZimaOS öffnen:{' '}
-              <strong>App Store → Benutzerdefinierte App installieren → Import → YAML</strong>, die
-              Vorlage unten einfügen (oder über <strong>.yml laden</strong> hochladen) und auf{' '}
-              <strong>Installieren</strong> klicken.
-            </li>
-            <li>
-              Beim ersten Start zeigt der Container direkt auf Port{' '}
-              <code className="font-mono text-xs">{effectiveHostPort}</code> den Live-Fortschritt
-              für Paketinstallation und Build (~30–60 Sek.) und lädt danach automatisch das
-              Dashboard. Für deine echte Home-Assistant-Instanz noch{' '}
-              <code className="font-mono text-xs">HA_URL</code> und{' '}
-              <code className="font-mono text-xs">HA_TOKEN</code> in den App-Einstellungen eintragen.
-            </li>
-          </ol>
-        ) : (
-          <ol className="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside">
-            <li>
-              Projekt zu GitHub pushen – der enthaltene Workflow baut automatisch ein
-              Multi-Arch-Image (<code className="font-mono text-xs">amd64</code> +{' '}
-              <code className="font-mono text-xs">arm64</code>) auf{' '}
-              <code className="font-mono text-xs">ghcr.io</code>.
-            </li>
-            <li>
-              Auf GitHub unter <strong>Packages → Package Settings</strong> die Sichtbarkeit auf{' '}
-              <strong>Public</strong> stellen (sonst meldet ZimaOS „pull access denied“).
-            </li>
-            <li>
-              Oben dein Image eintragen, YAML in ZimaOS unter{' '}
-              <strong>Benutzerdefinierte App installieren → Import → YAML</strong> einfügen und
-              installieren.
-            </li>
-          </ol>
-        )}
 
         <pre className="rounded-xl bg-slate-950 text-slate-200 font-mono text-xs p-4 overflow-x-auto border border-white/10 leading-relaxed">
           {composeSnippet}
@@ -436,14 +426,14 @@ export function ZimaHostingView({
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200/80 dark:border-white/8">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Lokale Demo-Geräte und Szenen auf Ausgangszustand zurücksetzen
+            Gespeicherte Orte auf Standard (Berlin, München, Hamburg) zurücksetzen
           </p>
           {confirmReset ? (
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
-                  onResetDemo();
+                  onResetLocations();
                   setConfirmReset(false);
                 }}
                 className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white hover:bg-rose-500 transition-colors"
@@ -465,7 +455,7 @@ export function ZimaHostingView({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Demo-Daten zurücksetzen
+              Orte zurücksetzen
             </button>
           )}
         </div>

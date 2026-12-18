@@ -1,6 +1,6 @@
-# HOMEAI — Home Assistant Dashboard für ZimaOS
+# HOMEAI — Wetter & Info Dashboard für ZimaOS
 
-Ein modernes, eigenständiges **Home-Assistant Smart-Home-Dashboard**, entwickelt für das direkte Self-Hosting als Docker-Container auf **ZimaOS** (optimiert für x86_64 / Intel-Server).
+Ein modernes, eigenständiges **Wetter-, Luftqualitäts- und Info-Dashboard**, entwickelt für das direkte Self-Hosting als Docker-Container auf **ZimaOS** (optimiert für x86_64 / Intel-Server).
 
 [![Build & Publish ZimaOS Docker Image](https://github.com/absdev13/HOMEAI/actions/workflows/zimaos-docker.yml/badge.svg)](https://github.com/absdev13/HOMEAI/actions/workflows/zimaos-docker.yml)
 
@@ -8,12 +8,12 @@ Ein modernes, eigenständiges **Home-Assistant Smart-Home-Dashboard**, entwickel
 
 ## Features
 
-- **Übersicht & Szenen:** Schnellszenen (*Zuhause*, *Filmabend*, *Gute Nacht*, *Abwesend*), Klima & Heizung, dimmbare Beleuchtung inkl. Farbtemperatur, Rollläden, Smart Lock & Steckdosen.
-- **Raum-Ansicht:** Alle Geräte übersichtlich pro Raum (*Wohnzimmer*, *Küche*, *Schlafzimmer*, *Büro*, *Flur & Eingang*) mit Raum-Hauptschalter für die Beleuchtung.
-- **Automationen & Energie:** Regeln erstellen, testen und schalten sowie Live-Leistungsmessung und Tagesverbrauch.
-- **Sicherer Home-Assistant-Proxy:** Eingebauter Express-Backend-Proxy (`/api/ha/*`) – dein `HA_TOKEN` bleibt ausschließlich in serverseitigen Container-Umgebungsvariablen und wird niemals im Browser gespeichert.
-- **Lokaler Demo-Modus:** Läuft ohne konfigurierte `HA_URL`/`HA_TOKEN` sofort interaktiv im Demo-Modus (gespeichert im Browser).
-- **Design:** Dunkles Obsidian-Glass-Design & Light-Frost-Modus, wählbare Hintergründe, responsiv für Desktop, Wand-Tablet und Smartphone.
+- **Live-Wetter (Open-Meteo, ohne API-Key):** Aktuelle Temperatur, gefühlte Temperatur, Min/Max, Sonnenauf- und Sonnenuntergang, Luftfeuchtigkeit, Wind & Böen, Luftdruck, Regen & UV-Index sowie 24-Stunden-Verlauf und 7-Tage-Vorhersage.
+- **Luft & Umwelt:** EU-Luftqualitätsindex (AQI), PM2.5, PM10, Ozon (O₃), Stickstoffdioxid (NO₂), Kohlenmonoxid (CO) und 24h-Feinstaubverlauf.
+- **Orte verwalten:** Weltweite Städtesuche über Open-Meteo Geocoding mit sofortigen Live-Temperaturen für gespeicherte Favoriten.
+- **Optionale Home-Assistant-Umweltsensoren:** Optionaler Read-Only-Proxy (`/api/ha/environment`) für lokale `weather.*`- und Umwelt-`sensor.*`-Entitäten.
+- **Stabiles ZimaOS-Hosting:** Vorkompiliertes Node-Bundle (`node dist-server/server.mjs`) ohne `tsx`, `esbuild` oder `vite` zur Laufzeit. GitHub Actions startet und prüft den fertigen Container per Smoke-Test vor jedem Push nach GHCR.
+- **Design:** Obsidian-Glass-Darkmode & Light-Frost-Modus, wählbare Hintergründe, responsiv für Desktop, Tablet und Smartphone.
 
 ---
 
@@ -26,7 +26,7 @@ Nach dem ersten erfolgreichen GitHub-Actions-Build findest du auf GitHub unter *
 Öffne in ZimaOS: **App Store → Benutzerdefinierte App installieren → Import → YAML** und füge folgende Konfiguration ein:
 
 ```yaml
-name: home-assistant-dashboard
+name: homeai-wetter
 services:
   ha-dashboard:
     container_name: ha-dashboard
@@ -37,51 +37,46 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - HA_URL=http://192.168.1.50:8123
-      - HA_TOKEN=DEIN_LANGLEBIGES_HA_TOKEN
       - TZ=Europe/Berlin
-    network_mode: bridge
 x-casaos:
   architectures:
     - amd64
   main: ha-dashboard
   author: absdev13
-  category: Home Automation
-  icon: https://brands.home-assistant.io/homeassistant/icon.png
+  category: Utilities
   scheme: http
   index: /
   port_map: "8124"
   title:
-    de_de: Home Assistant Dashboard
-    en_us: Home Assistant Dashboard
+    de_de: HOMEAI Wetter & Info
+    en_us: HOMEAI Weather & Info
   tagline:
-    de_de: Eigenes Home-Assistant-Dashboard gehostet auf ZimaOS
-    en_us: Self-hosted Home Assistant Dashboard on ZimaOS
+    de_de: Wetter-, Luftqualitäts- und Info-Dashboard auf ZimaOS
+    en_us: Self-hosted Weather, Air Quality & Info Dashboard on ZimaOS
 ```
 
-> **Tipp bei Port-Konflikt:** Falls Port `8124` auf deinem ZimaOS bereits belegt ist, ändere sowohl die Zahl links vom Doppelpunkt (`"8125:3000"`) als auch `port_map: "8125"`.
+> **Hinweis zu Port-Konflikten:** Falls Port `8124` auf deinem ZimaOS bereits belegt ist, ändere sowohl die Zahl links vom Doppelpunkt (`"8125:3000"`) als auch `port_map: "8125"`.
 
 ---
 
-## Mit Home Assistant verbinden
+## Optional: Home-Assistant-Umweltsensoren verbinden
 
-1. In Home Assistant links unten auf dein **Profil → Sicherheit → Langlebige Zugriffstoken → Token erstellen** klicken.
-2. In ZimaOS bei der App **Home Assistant Dashboard → Einstellungen → Umgebungsvariablen** folgende Werte setzen:
+Ohne Konfiguration läuft HOMEAI sofort eigenständig mit Live-Daten von Open-Meteo. Optional kannst du unter **Einstellungen → Umgebungsvariablen** in ZimaOS lokale Home-Assistant-Sensoren einbinden:
 
 | Variable | Beispiel | Beschreibung |
 | --- | --- | --- |
-| `HA_URL` | `http://192.168.178.50:8123` | Lokale IP-Adresse deiner Home-Assistant-Instanz (im Bridge-Modus zuverlässiger als `.local`) |
-| `HA_TOKEN` | `eyJhbGciOi...` | Dein Langlebiges Zugriffstoken aus Home Assistant |
-| `PORT` | `3000` | Interner Container-Port (Standard `3000`, extern über `ports` gemappt) |
-| `TZ` | `Europe/Berlin` | Zeitzone für Verlaufs- und Automationszeiten |
+| `HA_URL` | `http://192.168.178.50:8123` | Lokale IP-Adresse deiner Home-Assistant-Instanz |
+| `HA_TOKEN` | `eyJhbGciOi...` | Langlebiges Zugriffstoken aus Home Assistant |
+| `PORT` | `3000` | Interner Container-Port (Standard `3000`) |
+| `TZ` | `Europe/Berlin` | Zeitzone für Wetter- und Zeitangaben |
 
 ---
 
-## Sicherheitsarchitektur
+## Architektur & Stabilität
 
-- **Keine Geheimnisse im Frontend:** `HA_URL` und `HA_TOKEN` existieren ausschließlich serverseitig in `process.env`.
-- **Allowlist für Dienste:** `/api/ha/services/:domain/:service` erlaubt nur freigegebene Smart-Home-Domänen (`light`, `climate`, `cover`, `lock`, `switch`, `scene`, `automation`) und prüft jede `entity_id` sowie numerische Grenzen serverseitig.
-- **Keine benutzerdefinierten Ziel-URLs:** Der Server spricht ausschließlich mit der per `HA_URL` konfigurierten Instanz.
+- **Reiner JS-Produktionsserver:** `npm run build` baut sowohl das Frontend (`dist/`) als auch das eigenständige Backend-Bundle (`dist-server/server.mjs`). Der Runtime-Container startet direkt mit `node dist-server/server.mjs`.
+- **Automatischer Container-Smoke-Test:** Der Workflow `.github/workflows/zimaos-docker.yml` baut das `linux/amd64`-Image, startet den Container testweise, prüft `/api/ha/status` sowie `/` und veröffentlicht erst bei bestandenem Test nach `ghcr.io/absdev13/homeai:latest`.
+- **Sicherheit:** `HA_URL` und `HA_TOKEN` verbleiben ausschließlich serverseitig in `process.env`. `/api/ha/environment` liest ausschließlich freigegebene Wetter- und Umwelt-Sensoren (Read-Only).
 
 ---
 
@@ -94,11 +89,12 @@ npm run dev
 
 Die App läuft lokal unter `http://localhost:3000`.
 
-### Tests & Build
+### Tests & Produktions-Build
 
 ```bash
 npm run lint
 npm run build
+npm start
 npx tsx --test src/utils/*.test.ts
 ```
 

@@ -1,0 +1,39 @@
+name: home-assistant-dashboard
+services:
+  ha-dashboard:
+    container_name: ha-dashboard
+    image: node:22-slim
+    restart: unless-stopped
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - "D=/app; if [ ! -f /app/package.json ]; then for p in /app/*/package.json; do if [ -f \"$p\" ]; then D=$(dirname \"$p\"); break; fi; done; fi; cd \"$D\"; if [ -f zimaos-boot.mjs ]; then exec node zimaos-boot.mjs; elif [ -f package.json ]; then [ -f ./dist-server/server.mjs ] && [ -f ./dist/index.html ] || (npm install --include=dev --no-audit --no-fund --legacy-peer-deps && npm run build); exec node ./dist-server/server.mjs; else node -e \"require('http').createServer(function(_,r){r.writeHead(200,{'content-type':'text/plain;charset=utf-8'});r.end('ZimaOS Container laeuft! Kopiere die Projektdateien in der ZimaOS Files-App nach /DATA/AppData/ha-dashboard und starte diese App neu.')}).listen(3000,'0.0.0.0')\"; fi"
+    ports:
+      - "8124:3000"
+    volumes:
+      - /DATA/AppData/ha-dashboard:/app
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - NPM_CONFIG_CACHE=/app/.npm-cache
+      - HA_URL=http://192.168.178.50:8123
+      - HA_TOKEN=DEIN_LANGLEBIGES_HA_TOKEN
+      - TZ=Europe/Berlin
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: ha-dashboard
+  author: absdev13
+  category: Utilities
+  icon: https://brands.home-assistant.io/homeassistant/icon.png
+  index: /
+  port_map: "8124"
+  scheme: http
+  title:
+    de_de: HOMEAI Wetter & Info
+    en_us: HOMEAI Weather & Info
+  tagline:
+    de_de: Wetter, Luftqualität & Home-Info auf ZimaOS
+    en_us: Weather, Air Quality & Home Info on ZimaOS
