@@ -161,7 +161,7 @@ async function main() {
   try {
     if (needsInstall()) {
       state.phase = 'Schritt 1/2: Installiere Node-Pakete (dauert beim ersten Start ca. 30–60 Sekunden)...';
-      await runStep('npm', ['install', '--include=dev', '--no-audit', '--no-fund'], appendLog);
+      await runStep('npm', ['install', '--include=dev', '--no-audit', '--no-fund', '--legacy-peer-deps'], appendLog);
     }
 
     if (needsBuild()) {

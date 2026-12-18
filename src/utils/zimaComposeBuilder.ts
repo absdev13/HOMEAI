@@ -43,7 +43,7 @@ export function buildZimaComposeYaml(options: ZimaComposeOptions): string {
     const bootCommand =
       `D=/app; if [ ! -f /app/package.json ]; then for p in /app/*/package.json; do if [ -f "$p" ]; then D=$(dirname "$p"); break; fi; done; fi; cd "$D"; ` +
       `if [ -f zimaos-boot.mjs ]; then exec node zimaos-boot.mjs; ` +
-      `elif [ -f package.json ]; then [ -x ./node_modules/.bin/vite ] && [ -x ./node_modules/.bin/tsx ] || npm install --include=dev --no-audit --no-fund; [ -f ./dist/index.html ] || npm run build; exec ./node_modules/.bin/tsx server.ts; ` +
+      `elif [ -f package.json ]; then [ -x ./node_modules/.bin/vite ] && [ -x ./node_modules/.bin/tsx ] || npm install --include=dev --no-audit --no-fund --legacy-peer-deps; [ -f ./dist/index.html ] || npm run build; exec ./node_modules/.bin/tsx server.ts; ` +
       `else node -e "require('http').createServer(function(_,r){r.writeHead(200,{'content-type':'text/plain;charset=utf-8'});r.end('ZimaOS Container laeuft! Kopiere die Projektdateien in der ZimaOS Files-App nach ${appDataPath} und starte diese App neu.')}).listen(3000,'0.0.0.0')"; fi`;
 
     return `name: home-assistant-dashboard
