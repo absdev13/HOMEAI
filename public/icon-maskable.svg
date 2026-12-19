@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgMask" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#020617" />
+      <stop offset="100%" stop-color="#0c4a6e" />
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background for Android maskable icons -->
+  <rect width="512" height="512" fill="url(#bgMask)" />
+  <!-- Artwork centered strictly inside the 80% safe zone (padding >= 15%) -->
+  <circle cx="228" cy="222" r="48" fill="#fde047" />
+  <path
+    d="M192 330H322C345 330 364 312 364 289C364 268 348 251 328 248C320 218 293 196 261 196C228 196 201 218 193 249C172 252 156 270 156 292C156 313 172 330 192 330Z"
+    fill="#ffffff"
+  />
+</svg>

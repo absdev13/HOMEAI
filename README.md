@@ -11,6 +11,7 @@ Ein modernes, eigenständiges **Wetter-, Luftqualitäts- und Info-Dashboard**, e
 - **Live-Wetter (Open-Meteo, ohne API-Key):** Aktuelle Temperatur, gefühlte Temperatur, Min/Max, Sonnenauf- und Sonnenuntergang, Luftfeuchtigkeit, Wind & Böen, Luftdruck, Regen & UV-Index sowie 24-Stunden-Verlauf und 7-Tage-Vorhersage.
 - **Luft & Umwelt:** EU-Luftqualitätsindex (AQI), PM2.5, PM10, Ozon (O₃), Stickstoffdioxid (NO₂), Kohlenmonoxid (CO) und 24h-Feinstaubverlauf.
 - **Orte verwalten:** Weltweite Städtesuche über Open-Meteo Geocoding mit sofortigen Live-Temperaturen für gespeicherte Favoriten.
+- **JARVIS (Mark-LVIII Web HUD):** Living-HUD inspiriert von *FatihMakes/Mark-LVIII* mit **Arc Core** (CPU/RAM-Bögen, Radar-Sweep & Sprachwellen), **Edge TTS** (6 natürliche deutsche Neural-Stimmen ohne API-Key im `VOICE`-Panel), wählbarem `LOOK`-Design, `MEMORY`, `REMINDERS`, Live-`SYSTEM`-Ring-Gauges (`/api/system/metrics`) und Gemini Function Calling. Benötigt `GEMINI_API_KEY` für den Chat.
 - **Optionale Home-Assistant-Umweltsensoren:** Optionaler Read-Only-Proxy (`/api/ha/environment`) für lokale `weather.*`- und Umwelt-`sensor.*`-Entitäten.
 - **Stabiles ZimaOS-Hosting:** Vorkompiliertes Node-Bundle (`node dist-server/server.mjs`) ohne `tsx`, `esbuild` oder `vite` zur Laufzeit. GitHub Actions startet und prüft den fertigen Container per Smoke-Test vor jedem Push nach GHCR.
 - **Design:** Obsidian-Glass-Darkmode & Light-Frost-Modus, wählbare Hintergründe, responsiv für Desktop, Tablet und Smartphone.

@@ -3,10 +3,20 @@ import {
   Wind,
   MapPin,
   Server,
+  Sparkles,
+  Settings,
+  MousePointerClick,
   X,
 } from 'lucide-react';
 
-export type HaNavSection = 'weather' | 'air' | 'locations' | 'hosting';
+export type HaNavSection =
+  | 'weather'
+  | 'air'
+  | 'locations'
+  | 'jarvis'
+  | 'workspace'
+  | 'hosting'
+  | 'settings';
 
 export interface HaServerStatus {
   mode: 'live' | 'standalone' | 'demo';
@@ -48,7 +58,10 @@ const NAV_ITEMS: Array<{
   { id: 'weather', label: 'Wetter', icon: CloudSun },
   { id: 'air', label: 'Luft & Umwelt', icon: Wind },
   { id: 'locations', label: 'Orte', icon: MapPin },
+  { id: 'jarvis', label: 'JARVIS', icon: Sparkles },
+  { id: 'workspace', label: 'Desktop-Agent', icon: MousePointerClick },
   { id: 'hosting', label: 'ZimaOS Hosting', icon: Server },
+  { id: 'settings', label: 'Einstellungen', icon: Settings },
 ];
 
 export function HaSidebar({
@@ -94,6 +107,7 @@ export function HaSidebar({
               <button
                 key={item.id}
                 type="button"
+                data-jarvis-target={`nav-${item.id}`}
                 onClick={() => handleSelect(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${

@@ -19,6 +19,7 @@ RUN npm install --omit=dev --no-audit --no-fund --legacy-peer-deps
 
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/dist-server ./dist-server
+COPY --from=builder /app/clients/windows ./clients/windows
 
 EXPOSE 3000
 

@@ -1,0 +1,4 @@
+websockets>=13.0
+pyautogui>=0.9.54
+pywebview>=5.3
+pyinstaller>=6.10.0

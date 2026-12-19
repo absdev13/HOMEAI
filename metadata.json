@@ -1,6 +1,6 @@
 {
   "name": "ZimaOS",
   "description": "Personal cloud and NAS operating system workspace for managing files, Docker apps, RAID storage pools, and local network shares.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
